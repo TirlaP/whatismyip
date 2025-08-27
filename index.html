@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What Is My IP Address - Ultimate Detection System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 60px 40px;
+            text-align: center;
+            max-width: 1200px;
+            width: 100%;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+        
+        .main-ip-section {
+            margin: 30px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+        }
+        
+        .ip-label {
+            font-size: 1rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .vpn-badge {
+            background: #ff6b6b;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .vpn-badge.safe {
+            background: #51cf66;
+        }
+        
+        .vpn-badge.warning {
+            background: #ffc107;
+        }
+        
+        .ip-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 2.5rem;
+            font-weight: bold;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 10px 0;
+            word-break: break-all;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .ip-display.leak {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+        
+        .loading {
+            font-size: 1.5rem;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 8px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+        
+        .detection-methods {
+            background: #f9f9f9;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+        
+        .detection-methods h3 {
+            margin-bottom: 20px;
+            color: #555;
+        }
+        
+        .method-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #ccc;
+        }
+        
+        .method-item.checking {
+            border-left-color: #ffc107;
+        }
+        
+        .method-item.found {
+            border-left-color: #ff6b6b;
+            background: #fff5f5;
+        }
+        
+        .method-item.safe {
+            border-left-color: #51cf66;
+        }
+        
+        .method-name {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .method-result {
+            color: #666;
+            font-size: 0.95rem;
+        }
+        
+        .all-ips {
+            background: #f0f0f0;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        
+        .all-ips h4 {
+            margin-bottom: 15px;
+            color: #555;
+        }
+        
+        .ip-detailed {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+        }
+        
+        .ip-detailed.suspicious {
+            border-left-color: #ff6b6b;
+            background: #fff9f9;
+        }
+        
+        .ip-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .ip-address-large {
+            font-family: monospace;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .ip-tags {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        
+        .ip-tag {
+            background: #e0e0e0;
+            color: #555;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+        }
+        
+        .ip-tag.primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .ip-tag.warning {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .ip-tag.danger {
+            background: #ff6b6b;
+            color: white;
+        }
+        
+        .ip-details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .ip-detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .ip-detail-label {
+            font-size: 0.85rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .ip-detail-value {
+            font-size: 1rem;
+            color: #333;
+            font-weight: 500;
+            margin-top: 3px;
+        }
+        
+        .analysis-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+        
+        .analysis-section h3 {
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .analysis-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .analysis-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        .analysis-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        
+        .warning-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 30px 0;
+            color: #856404;
+            text-align: left;
+        }
+        
+        .warning-box.error {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        
+        .warning-box.success {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        
+        .warning-box.info {
+            background: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+        }
+        
+        .refresh-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .refresh-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .ip-display {
+                font-size: 1.8rem;
+                padding: 20px;
+            }
+            
+            .container {
+                padding: 40px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>What Is My IP Address?</h1>
+        <p class="subtitle">Smart Detection - Runs Until Complete</p>
+        
+        <div class="main-ip-section">
+            <div class="ip-label">
+                Primary Detected IP
+                <span class="vpn-badge" id="mainVpnBadge" style="display: none;"></span>
+            </div>
+            <div class="ip-display" id="ipDisplay">
+                <span class="loading">Starting detection...</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div id="progressText" style="font-size: 0.9rem; color: #666; margin-top: 10px;">Initializing...</div>
+            <div id="ipConflictNotice" style="display: none; margin-top: 15px; color: #ff6b6b; font-weight: bold;">
+                ⚠️ Different services report different IPs - Possible proxy/VPN detected
+            </div>
+        </div>
+        
+        <div class="detection-methods" id="detectionMethods">
+            <h3>🔍 Detection Methods & Results</h3>
+            <div class="method-item checking" id="methodPublicIP">
+                <span class="method-name">Public IP Services</span>
+                <span class="method-result">Waiting...</span>
+            </div>
+            <div class="method-item checking" id="methodWebRTC">
+                <span class="method-name">WebRTC Leak Detection</span>
+                <span class="method-result">Waiting...</span>
+            </div>
+            <div class="method-item checking" id="methodICECandidates">
+                <span class="method-name">ICE Candidates Analysis</span>
+                <span class="method-result">Waiting...</span>
+            </div>
+            <div class="method-item checking" id="methodTimeZone">
+                <span class="method-name">Timezone/Location Analysis</span>
+                <span class="method-result">Waiting...</span>
+            </div>
+            <div class="method-item checking" id="methodVPNDetection">
+                <span class="method-name">VPN/Proxy Detection</span>
+                <span class="method-result">Waiting...</span>
+            </div>
+            <div class="method-item checking" id="methodFingerprint">
+                <span class="method-name">Browser Fingerprint</span>
+                <span class="method-result">Waiting...</span>
+            </div>
+        </div>
+        
+        <div class="all-ips" id="allIpsSection" style="display: none;">
+            <h4>🌐 All Detected IP Addresses - Detailed Analysis</h4>
+            <div id="ipsList"></div>
+        </div>
+        
+        <div class="analysis-section" id="analysisSection" style="display: none;">
+            <h3>🔬 Security Analysis</h3>
+            <div class="analysis-grid">
+                <div class="analysis-item">
+                    <div class="analysis-label">Total IPs Found</div>
+                    <div class="analysis-value" id="totalIPs">-</div>
+                </div>
+                <div class="analysis-item">
+                    <div class="analysis-label">Unique IPs</div>
+                    <div class="analysis-value" id="uniqueIPs">-</div>
+                </div>
+                <div class="analysis-item">
+                    <div class="analysis-label">VPN/Proxy Status</div>
+                    <div class="analysis-value" id="vpnStatusAnalysis">-</div>
+                </div>
+                <div class="analysis-item">
+                    <div class="analysis-label">Security Level</div>
+                    <div class="analysis-value" id="securityLevel">-</div>
+                </div>
+                <div class="analysis-item">
+                    <div class="analysis-label">Leak Status</div>
+                    <div class="analysis-value" id="leakStatus">-</div>
+                </div>
+                <div class="analysis-item">
+                    <div class="analysis-label">Confidence</div>
+                    <div class="analysis-value" id="confidenceLevel">-</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="warning-box" id="warningBox" style="display: none;">
+            <strong id="warningTitle"></strong>
+            <p id="warningText"></p>
+            <ul id="warningList" style="margin-top: 10px;"></ul>
+        </div>
+        
+        <button class="refresh-btn" id="refreshBtn" onclick="runSmartDetection()">Run Smart Detection</button>
+    </div>
+    
+    <script>
+        let allDetectedData = {
+            ips: new Map(),
+            services: new Map(),
+            webrtc: new Set(),
+            analysis: {},
+            fingerprint: {},
+            startTime: null
+        };
+        
+        let detectionProgress = {
+            total: 6,
+            completed: 0,
+            currentStep: 0
+        };
+        
+        // Progressive STUN servers - start with fast ones, add more as needed
+        const stunServerTiers = [
+            // Tier 1: Fastest (try these first)
+            [
+                'stun:stun.l.google.com:19302',
+                'stun:stun1.l.google.com:19302',
+                'stun:stun.cloudflare.com:3478'
+            ],
+            // Tier 2: Reliable fallbacks
+            [
+                'stun:global.stun.twilio.com:3478',
+                'stun:stun.services.mozilla.com',
+                'stun:stun.stunprotocol.org:3478'
+            ],
+            // Tier 3: Additional coverage
+            [
+                'stun:stun.altar.com.pl:3478',
+                'stun:stun.voipgate.com:3478',
+                'stun:stun.zoom.us:3478',
+                'stun:stun.ekiga.net',
+                'stun:stunserver.org'
+            ]
+        ];
+        
+        function updateProgress(step, status) {
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            
+            detectionProgress.completed = step;
+            const percentage = (step / detectionProgress.total) * 100;
+            
+            progressFill.style.width = `${percentage}%`;
+            
+            const elapsed = Date.now() - allDetectedData.startTime;
+            const elapsedSeconds = Math.floor(elapsed / 1000);
+            
+            progressText.textContent = `Step ${step}/${detectionProgress.total} - ${status} (${elapsedSeconds}s elapsed)`;
+        }
+        
+        // Decode IP function
+        function decodeIP(value) {
+            const results = [];
+            const cleanValue = value.replace(/^e:/, '').replace(/^ip:/, '').replace(/^addr:/, '');
+            
+            const ipv4Regex = /^(\d{1,3}\.){3}\d{1,3}$/;
+            if (ipv4Regex.test(cleanValue)) {
+                results.push(cleanValue);
+                return results;
+            }
+            
+            // Try decimal decode
+            const decimal = parseInt(cleanValue);
+            if (!isNaN(decimal) && decimal > 0 && decimal <= 4294967295) {
+                const ip = [
+                    (decimal >>> 24) & 0xFF,
+                    (decimal >>> 16) & 0xFF,
+                    (decimal >>> 8) & 0xFF,
+                    decimal & 0xFF
+                ].join('.');
+                
+                if (ipv4Regex.test(ip)) {
+                    results.push(ip);
+                }
+            }
+            
+            return results;
+        }
+        
+        // Smart WebRTC detection with progressive timeouts
+        async function smartWebRTCDetection() {
+            const allIPs = new Set();
+            const allCandidates = [];
+            const RTCPeerConnection = window.RTCPeerConnection || 
+                                     window.webkitRTCPeerConnection || 
+                                     window.mozRTCPeerConnection;
+            
+            if (!RTCPeerConnection) {
+                return { ips: [], candidates: [] };
+            }
+            
+            let foundSomething = false;
+            let currentTier = 0;
+            const maxTiers = stunServerTiers.length;
+            
+            // Always run at least 2 tiers to ensure thorough detection
+            while (currentTier < Math.min(2, maxTiers)) {
+                const servers = stunServerTiers[currentTier];
+                const timeout = currentTier === 0 ? 3000 : currentTier === 1 ? 4000 : 5000;
+                
+                updateProgress(2, `WebRTC Tier ${currentTier + 1} (${servers.length} servers, ${timeout}ms timeout)`);
+                
+                const promises = servers.map(stun => {
+                    return new Promise((resolve) => {
+                        try {
+                            const pc = new RTCPeerConnection({
+                                iceServers: [{urls: stun}]
+                            });
+                            
+                            const localIPs = new Set();
+                            const candidates = [];
+                            let resolved = false;
+                            
+                            const cleanup = () => {
+                                if (!resolved) {
+                                    resolved = true;
+                                    pc.close();
+                                    resolve({ ips: Array.from(localIPs), candidates, server: stun });
+                                }
+                            };
+                            
+                            pc.onicecandidate = (event) => {
+                                if (resolved) return;
+                                
+                                if (event && event.candidate) {
+                                    const candidate = event.candidate.candidate;
+                                    if (candidate) {
+                                        candidates.push(candidate);
+                                        allCandidates.push(candidate);
+                                        
+                                        // Extract IPs
+                                        const ipRegex = /(\d{1,3}\.){3}\d{1,3}/g;
+                                        const matches = candidate.match(ipRegex);
+                                        
+                                        if (matches) {
+                                            matches.forEach(ip => {
+                                                if (!ip.startsWith('0.') && !ip.startsWith('127.')) {
+                                                    localIPs.add(ip);
+                                                    allIPs.add(ip);
+                                                    foundSomething = true;
+                                                }
+                                            });
+                                        }
+                                        
+                                        // Look for encoded IPs
+                                        const parts = candidate.split(' ');
+                                        parts.forEach(part => {
+                                            if (part.startsWith('e:') || part.match(/^\d{8,}$/)) {
+                                                const decoded = decodeIP(part);
+                                                decoded.forEach(decodedIP => {
+                                                    localIPs.add(decodedIP);
+                                                    allIPs.add(decodedIP);
+                                                    foundSomething = true;
+                                                });
+                                            }
+                                        });
+                                    }
+                                }
+                            };
+                            
+                            pc.onicegatheringstatechange = () => {
+                                if (pc.iceGatheringState === 'complete') {
+                                    cleanup();
+                                }
+                            };
+                            
+                            pc.createDataChannel('test');
+                            pc.createOffer().then(offer => pc.setLocalDescription(offer)).catch(cleanup);
+                            
+                            setTimeout(cleanup, timeout);
+                            
+                        } catch (e) {
+                            resolve({ ips: [], candidates: [], server: stun });
+                        }
+                    });
+                });
+                
+                await Promise.allSettled(promises);
+                currentTier++;
+                
+                // Continue to next tier regardless to ensure thorough detection
+            }
+            
+            // If we still haven't found anything after 2 tiers, try the third tier
+            if (!foundSomething && currentTier < maxTiers) {
+                const servers = stunServerTiers[currentTier];
+                const timeout = 6000;
+                
+                updateProgress(2, `WebRTC Tier ${currentTier + 1} (${servers.length} servers, ${timeout}ms timeout) - Final attempt`);
+                
+                const promises = servers.map(stun => {
+                    return new Promise((resolve) => {
+                        try {
+                            const pc = new RTCPeerConnection({
+                                iceServers: [{urls: stun}]
+                            });
+                            
+                            const localIPs = new Set();
+                            const candidates = [];
+                            let resolved = false;
+                            
+                            const cleanup = () => {
+                                if (!resolved) {
+                                    resolved = true;
+                                    pc.close();
+                                    resolve({ ips: Array.from(localIPs), candidates, server: stun });
+                                }
+                            };
+                            
+                            pc.onicecandidate = (event) => {
+                                if (resolved) return;
+                                
+                                if (event && event.candidate) {
+                                    const candidate = event.candidate.candidate;
+                                    if (candidate) {
+                                        candidates.push(candidate);
+                                        allCandidates.push(candidate);
+                                        
+                                        // Extract IPs
+                                        const ipRegex = /(\d{1,3}\.){3}\d{1,3}/g;
+                                        const matches = candidate.match(ipRegex);
+                                        
+                                        if (matches) {
+                                            matches.forEach(ip => {
+                                                if (!ip.startsWith('0.') && !ip.startsWith('127.')) {
+                                                    localIPs.add(ip);
+                                                    allIPs.add(ip);
+                                                    foundSomething = true;
+                                                }
+                                            });
+                                        }
+                                        
+                                        // Look for encoded IPs
+                                        const parts = candidate.split(' ');
+                                        parts.forEach(part => {
+                                            if (part.startsWith('e:') || part.match(/^\d{8,}$/)) {
+                                                const decoded = decodeIP(part);
+                                                decoded.forEach(decodedIP => {
+                                                    localIPs.add(decodedIP);
+                                                    allIPs.add(decodedIP);
+                                                    foundSomething = true;
+                                                });
+                                            }
+                                        });
+                                    }
+                                }
+                            };
+                            
+                            pc.onicegatheringstatechange = () => {
+                                if (pc.iceGatheringState === 'complete') {
+                                    cleanup();
+                                }
+                            };
+                            
+                            pc.createDataChannel('test');
+                            pc.createOffer().then(offer => pc.setLocalDescription(offer)).catch(cleanup);
+                            
+                            setTimeout(cleanup, timeout);
+                            
+                        } catch (e) {
+                            resolve({ ips: [], candidates: [], server: stun });
+                        }
+                    });
+                });
+                
+                await Promise.allSettled(promises);
+            }
+            
+            return { ips: Array.from(allIPs), candidates: allCandidates };
+        }
+        
+        // Smart IP service check with retries
+        async function smartIPServiceCheck() {
+            const services = [
+                { url: 'https://api.ipify.org?format=json', name: 'ipify.org', priority: 1 },
+                { url: 'https://ipinfo.io/json', name: 'ipinfo.io', priority: 1 },
+                { url: 'https://ipapi.co/json/', name: 'ipapi.co', priority: 1 },
+                { url: 'https://ip.seeip.org/json', name: 'seeip.org', priority: 2 },
+                { url: 'https://api.myip.com', name: 'myip.com', priority: 2 },
+                { url: 'https://ipwhois.app/json/', name: 'ipwhois.app', priority: 3 },
+                { url: 'https://api.db-ip.com/v2/free/self', name: 'db-ip.com', priority: 3 }
+            ];
+            
+            const fetchWithTimeout = async (url, timeout = 5000) => {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), timeout);
+                
+                try {
+                    const response = await fetch(url, { 
+                        signal: controller.signal,
+                        cache: 'no-cache'
+                    });
+                    clearTimeout(timeoutId);
+                    return response;
+                } catch (error) {
+                    clearTimeout(timeoutId);
+                    throw error;
+                }
+            };
+            
+            let results = [];
+            let currentPriority = 1;
+            const maxPriority = 3;
+            
+            // Try priority groups until we get enough results
+            while (currentPriority <= maxPriority && results.length < 3) {
+                const priorityServices = services.filter(s => s.priority === currentPriority);
+                
+                updateProgress(1, `IP Services Priority ${currentPriority} (${priorityServices.length} services)`);
+                
+                const promises = priorityServices.map(async service => {
+                    try {
+                        const response = await fetchWithTimeout(service.url);
+                        if (response.ok) {
+                            const data = await response.json();
+                            const ip = data.ip || data.query || data.ipAddress;
+                            if (ip) {
+                                return { service: service.name, ip, data, priority: service.priority };
+                            }
+                        }
+                    } catch (e) {
+                        console.log(`${service.name} failed`);
+                    }
+                    return null;
+                });
+                
+                const settled = await Promise.allSettled(promises);
+                const newResults = settled
+                    .filter(result => result.status === 'fulfilled' && result.value)
+                    .map(result => result.value);
+                
+                results.push(...newResults);
+                currentPriority++;
+                
+                // If we have multiple different IPs already, that's interesting enough
+                const uniqueIPs = new Set(results.map(r => r.ip));
+                if (uniqueIPs.size > 1) {
+                    break;
+                }
+            }
+            
+            // Store results
+            results.forEach(result => {
+                if (!allDetectedData.services.has(result.ip)) {
+                    allDetectedData.services.set(result.ip, []);
+                }
+                allDetectedData.services.get(result.ip).push(result.service);
+                allDetectedData.ips.set(result.ip, result.data);
+            });
+            
+            return results;
+        }
+        
+        // Enhanced VPN check with API when available
+        async function enhancedVPNCheck(ip) {
+            const checks = {
+                isProxy: false,
+                isVpn: false,
+                isTor: false,
+                isHosting: false,
+                confidence: 0
+            };
+            
+            // First, quick keyword check
+            const ipData = allDetectedData.ips.get(ip);
+            if (ipData) {
+                const org = (ipData.org || ipData.isp || ipData.company || '').toLowerCase();
+                const vpnKeywords = ['vpn', 'proxy', 'hosting', 'cloud', 'datacenter', 'server'];
+                
+                if (vpnKeywords.some(keyword => org.includes(keyword))) {
+                    checks.isHosting = true;
+                    checks.confidence += 30;
+                }
+            }
+            
+            // Try API check with timeout
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 3000);
+                
+                const response = await fetch(`https://vpnapi.io/api/${ip}?key=demo`, {
+                    signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    checks.isVpn = data.security?.vpn || false;
+                    checks.isProxy = data.security?.proxy || false;
+                    checks.isTor = data.security?.tor || false;
+                    
+                    if (checks.isVpn || checks.isProxy || checks.isTor) {
+                        checks.confidence += 70;
+                    }
+                }
+            } catch (e) {
+                // API failed, rely on keyword check
+            }
+            
+            return checks;
+        }
+        
+        function quickFingerprint() {
+            return {
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                language: navigator.language,
+                platform: navigator.platform,
+                screenResolution: `${screen.width}x${screen.height}`,
+                userAgent: navigator.userAgent.substring(0, 100) + '...'
+            };
+        }
+        
+        async function runSmartDetection() {
+            const refreshBtn = document.getElementById('refreshBtn');
+            refreshBtn.disabled = true;
+            refreshBtn.textContent = 'Smart Detection Running...';
+            
+            // Reset everything
+            allDetectedData = {
+                ips: new Map(),
+                services: new Map(),
+                webrtc: new Set(),
+                analysis: {},
+                fingerprint: {},
+                startTime: Date.now()
+            };
+            
+            detectionProgress = { total: 6, completed: 0, currentStep: 0 };
+            
+            document.getElementById('ipDisplay').innerHTML = '<span class="loading">Smart detection in progress...</span>';
+            document.getElementById('allIpsSection').style.display = 'none';
+            document.getElementById('analysisSection').style.display = 'none';
+            document.getElementById('warningBox').style.display = 'none';
+            document.getElementById('ipConflictNotice').style.display = 'none';
+            
+            // Reset all methods
+            document.querySelectorAll('.method-item').forEach(item => {
+                item.className = 'method-item checking';
+                item.querySelector('.method-result').textContent = 'Starting...';
+            });
+            
+            try {
+                // Step 1: Smart IP service check
+                document.getElementById('methodPublicIP').querySelector('.method-result').textContent = 'Running...';
+                const serviceResults = await smartIPServiceCheck();
+                updateProgress(1, 'IP services complete');
+                
+                const uniqueServiceIPs = new Set(serviceResults.map(r => r.ip));
+                const primaryIP = serviceResults[0]?.ip;
+                
+                if (primaryIP) {
+                    document.getElementById('ipDisplay').textContent = primaryIP;
+                }
+                
+                // Update service status
+                if (uniqueServiceIPs.size > 1) {
+                    document.getElementById('ipConflictNotice').style.display = 'block';
+                    document.getElementById('methodPublicIP').className = 'method-item found';
+                    document.getElementById('methodPublicIP').querySelector('.method-result').textContent = 
+                        `Found ${uniqueServiceIPs.size} different IPs!`;
+                } else {
+                    document.getElementById('methodPublicIP').className = 'method-item safe';
+                    document.getElementById('methodPublicIP').querySelector('.method-result').textContent = 
+                        `Consistent (${serviceResults.length} services)`;
+                }
+                
+                // Step 2: Smart WebRTC detection
+                document.getElementById('methodWebRTC').querySelector('.method-result').textContent = 'Running...';
+                const webrtcResults = await smartWebRTCDetection();
+                updateProgress(2, 'WebRTC detection complete');
+                
+                webrtcResults.ips.forEach(ip => allDetectedData.webrtc.add(ip));
+                
+                if (webrtcResults.ips.length > 0) {
+                    document.getElementById('methodWebRTC').className = 'method-item found';
+                    document.getElementById('methodWebRTC').querySelector('.method-result').textContent = 
+                        `Found ${webrtcResults.ips.length} IP(s)`;
+                } else {
+                    document.getElementById('methodWebRTC').className = 'method-item safe';
+                    document.getElementById('methodWebRTC').querySelector('.method-result').textContent = 'No leaks detected';
+                }
+                
+                // Step 3: ICE candidate analysis
+                document.getElementById('methodICECandidates').querySelector('.method-result').textContent = 'Analyzing...';
+                updateProgress(3, 'Analyzing ICE candidates');
+                
+                const encodedIPs = new Set();
+                webrtcResults.candidates.forEach(candidate => {
+                    const parts = candidate.split(' ');
+                    parts.forEach(part => {
+                        if (part.startsWith('e:') || part.match(/^\d{8,}$/)) {
+                            const decoded = decodeIP(part);
+                            decoded.forEach(ip => encodedIPs.add(ip));
+                        }
+                    });
+                });
+                
+                if (encodedIPs.size > 0) {
+                    document.getElementById('methodICECandidates').className = 'method-item found';
+                    document.getElementById('methodICECandidates').querySelector('.method-result').textContent = 
+                        `${encodedIPs.size} encoded IP(s) decoded`;
+                } else {
+                    document.getElementById('methodICECandidates').className = 'method-item safe';
+                    document.getElementById('methodICECandidates').querySelector('.method-result').textContent = 'No encoded IPs';
+                }
+                
+                // Step 4: Fingerprint analysis
+                document.getElementById('methodFingerprint').querySelector('.method-result').textContent = 'Analyzing...';
+                updateProgress(4, 'Browser fingerprint analysis');
+                
+                const fingerprint = quickFingerprint();
+                allDetectedData.fingerprint = fingerprint;
+                
+                document.getElementById('methodFingerprint').className = 'method-item safe';
+                document.getElementById('methodFingerprint').querySelector('.method-result').textContent = 
+                    `${fingerprint.platform} - ${fingerprint.language}`;
+                
+                // Step 5: Timezone analysis
+                document.getElementById('methodTimeZone').querySelector('.method-result').textContent = 'Comparing...';
+                updateProgress(5, 'Timezone comparison');
+                
+                const primaryData = allDetectedData.ips.get(primaryIP);
+                const ipTimezone = primaryData?.timezone;
+                const browserTimezone = fingerprint.timezone;
+                
+                let timezoneMatch = false;
+                if (ipTimezone && browserTimezone) {
+                    timezoneMatch = ipTimezone === browserTimezone;
+                    document.getElementById('methodTimeZone').className = timezoneMatch ? 'method-item safe' : 'method-item found';
+                    document.getElementById('methodTimeZone').querySelector('.method-result').textContent = 
+                        timezoneMatch ? 'Timezones match' : `Mismatch: ${browserTimezone} vs ${ipTimezone}`;
+                } else {
+                    document.getElementById('methodTimeZone').className = 'method-item safe';
+                    document.getElementById('methodTimeZone').querySelector('.method-result').textContent = 'Unable to compare';
+                }
+                
+                // Step 6: Enhanced VPN detection
+                document.getElementById('methodVPNDetection').querySelector('.method-result').textContent = 'Checking...';
+                updateProgress(6, 'VPN/Proxy detection');
+                
+                const allIPs = new Set([...allDetectedData.services.keys(), ...allDetectedData.webrtc, ...encodedIPs]);
+                let vpnDetected = false;
+                let vpnDetails = [];
+                
+                for (const ip of allIPs) {
+                    const vpnCheck = await enhancedVPNCheck(ip);
+                    if (vpnCheck.isVpn || vpnCheck.isProxy || vpnCheck.isTor || vpnCheck.isHosting) {
+                        vpnDetected = true;
+                        vpnDetails.push(`${ip}: confidence ${vpnCheck.confidence}%`);
+                    }
+                }
+                
+                document.getElementById('methodVPNDetection').className = vpnDetected ? 'method-item found' : 'method-item safe';
+                document.getElementById('methodVPNDetection').querySelector('.method-result').textContent = 
+                    vpnDetected ? `VPN/Proxy detected (${vpnDetails.length} IPs)` : 'No VPN/Proxy detected';
+                
+                if (vpnDetected) {
+                    document.getElementById('mainVpnBadge').style.display = 'inline';
+                    document.getElementById('mainVpnBadge').textContent = 'VPN/PROXY DETECTED';
+                    document.getElementById('mainVpnBadge').className = 'vpn-badge warning';
+                }
+                
+                // Final step: Display comprehensive results
+                updateProgress(6, 'Analysis complete');
+                displayComprehensiveResults(allIPs, primaryIP, uniqueServiceIPs, encodedIPs, webrtcResults.ips, timezoneMatch, vpnDetected);
+                
+                const totalTime = Math.floor((Date.now() - allDetectedData.startTime) / 1000);
+                updateProgress(6, `Complete in ${totalTime} seconds - Found ${allIPs.size} unique IPs`);
+                
+            } catch (error) {
+                console.error('Smart detection error:', error);
+                document.getElementById('ipDisplay').innerHTML = '<span class="error">Detection failed</span>';
+                updateProgress(0, 'Detection failed');
+            }
+            
+            refreshBtn.disabled = false;
+            refreshBtn.textContent = 'Run Smart Detection';
+        }
+        
+        function displayComprehensiveResults(allIPs, primaryIP, serviceIPs, encodedIPs, webrtcIPs, timezoneMatch, vpnDetected) {
+            // Show all IPs section with comprehensive details
+            const section = document.getElementById('allIpsSection');
+            const list = document.getElementById('ipsList');
+            
+            section.style.display = 'block';
+            list.innerHTML = '';
+            
+            // Display each unique IP with full analysis
+            const processedIPs = new Set();
+            allIPs.forEach(ip => {
+                if (!ip || ip.startsWith('0.') || ip.startsWith('127.') || processedIPs.has(ip)) return;
+                processedIPs.add(ip);
+                
+                const sources = [];
+                const tags = [];
+                
+                if (allDetectedData.services.has(ip)) {
+                    sources.push(...allDetectedData.services.get(ip));
+                    tags.push('PUBLIC IP');
+                }
+                if (webrtcIPs.includes(ip)) {
+                    sources.push('WebRTC');
+                    tags.push('WEBRTC LEAK');
+                }
+                if (encodedIPs.has(ip)) {
+                    sources.push('Decoded ICE');
+                    tags.push('ENCODED');
+                }
+                if (ip === primaryIP) {
+                    tags.unshift('PRIMARY');
+                }
+                
+                const ipData = allDetectedData.ips.get(ip) || {};
+                
+                const ipDiv = document.createElement('div');
+                ipDiv.className = tags.includes('WEBRTC LEAK') ? 'ip-detailed suspicious' : 'ip-detailed';
+                
+                const tagsHtml = tags.map(tag => {
+                    let className = 'ip-tag';
+                    if (tag === 'PRIMARY') className += ' primary';
+                    else if (tag === 'WEBRTC LEAK' || tag === 'ENCODED') className += ' danger';
+                    return `<span class="${className}">${tag}</span>`;
+                }).join('');
+                
+                ipDiv.innerHTML = `
+                    <div class="ip-header">
+                        <span class="ip-address-large">${ip}</span>
+                        <div class="ip-tags">${tagsHtml}</div>
+                    </div>
+                    <div class="ip-details-grid">
+                        <div class="ip-detail-item">
+                            <span class="ip-detail-label">Detection Sources</span>
+                            <span class="ip-detail-value">${sources.join(', ') || 'Unknown'}</span>
+                        </div>
+                        <div class="ip-detail-item">
+                            <span class="ip-detail-label">Location</span>
+                            <span class="ip-detail-value">${ipData.city || ''} ${ipData.country || ipData.country_name || 'Unknown'}</span>
+                        </div>
+                        <div class="ip-detail-item">
+                            <span class="ip-detail-label">ISP/Organization</span>
+                            <span class="ip-detail-value">${ipData.org || ipData.isp || ipData.company || 'Unknown'}</span>
+                        </div>
+                        <div class="ip-detail-item">
+                            <span class="ip-detail-label">Timezone</span>
+                            <span class="ip-detail-value">${ipData.timezone || 'Unknown'}</span>
+                        </div>
+                    </div>
+                `;
+                
+                list.appendChild(ipDiv);
+            });
+            
+            // Show comprehensive analysis
+            const analysisSection = document.getElementById('analysisSection');
+            analysisSection.style.display = 'block';
+            
+            const uniquePublicIPs = new Set(Array.from(allIPs).filter(ip => 
+                !ip.startsWith('192.168.') && !ip.startsWith('10.') && !ip.startsWith('172.')
+            ));
+            
+            document.getElementById('totalIPs').textContent = allIPs.size;
+            document.getElementById('uniqueIPs').textContent = uniquePublicIPs.size;
+            document.getElementById('vpnStatusAnalysis').textContent = vpnDetected ? 'DETECTED' : 'Not Detected';
+            
+            let securityLevel = 'Standard';
+            let leakStatus = 'No Leaks';
+            let confidence = 'High';
+            
+            if (vpnDetected && uniquePublicIPs.size > 1) {
+                securityLevel = '⚠️ Compromised';
+                leakStatus = 'LEAKING';
+                confidence = 'Very High';
+            } else if (vpnDetected) {
+                securityLevel = '✓ Protected';
+                leakStatus = 'Secure';
+                confidence = 'High';
+            } else if (serviceIPs.size > 1) {
+                securityLevel = '⚠️ Suspicious';
+                leakStatus = 'Proxy Detected';
+                confidence = 'Very High';
+            }
+            
+            document.getElementById('securityLevel').textContent = securityLevel;
+            document.getElementById('leakStatus').textContent = leakStatus;
+            document.getElementById('confidenceLevel').textContent = confidence;
+            
+            // Show detailed warnings and recommendations
+            const warningBox = document.getElementById('warningBox');
+            const warningTitle = document.getElementById('warningTitle');
+            const warningText = document.getElementById('warningText');
+            const warningList = document.getElementById('warningList');
+            
+            const warnings = [];
+            if (serviceIPs.size > 1) {
+                warnings.push(`${serviceIPs.size} different IP services report different addresses - strong VPN/proxy indicator`);
+            }
+            if (!timezoneMatch) {
+                warnings.push('Browser timezone doesn\'t match IP geolocation - possible location spoofing');
+            }
+            if (webrtcIPs.length > 0) {
+                warnings.push(`WebRTC leaked ${webrtcIPs.length} IP address(es) - potential privacy breach`);
+            }
+            if (encodedIPs.size > 0) {
+                warnings.push(`Found ${encodedIPs.size} encoded IP address(es) in WebRTC candidates`);
+            }
+            
+            if (vpnDetected && (webrtcIPs.length > 0 || serviceIPs.size > 1)) {
+                warningBox.style.display = 'block';
+                warningBox.className = 'warning-box error';
+                warningTitle.textContent = '⚠️ Critical: VPN/Proxy Leak Detected!';
+                warningText.textContent = 'Your privacy setup is compromised. Websites can potentially identify you despite VPN usage.';
+                warningList.innerHTML = warnings.map(w => `<li>${w}</li>`).join('');
+            } else if (serviceIPs.size > 1 || !timezoneMatch || webrtcIPs.length > 0) {
+                warningBox.style.display = 'block';
+                warningBox.className = 'warning-box warning';
+                warningTitle.textContent = '⚠️ VPN/Proxy Indicators Detected';
+                warningText.textContent = 'Multiple technical indicators suggest VPN or proxy usage:';
+                warningList.innerHTML = warnings.map(w => `<li>${w}</li>`).join('');
+            } else if (vpnDetected) {
+                warningBox.style.display = 'block';
+                warningBox.className = 'warning-box info';
+                warningTitle.textContent = 'ℹ️ VPN/Proxy Service Detected';
+                warningText.textContent = 'Your connection appears to be routed through a VPN or proxy service.';
+                warningList.innerHTML = '';
+            } else {
+                warningBox.style.display = 'block';
+                warningBox.className = 'warning-box success';
+                warningTitle.textContent = '✓ Direct Internet Connection';
+                warningText.textContent = 'No VPN, proxy, or privacy leaks detected in this analysis.';
+                warningList.innerHTML = '';
+            }
+        }
+        
+        // Run detection on page load
+        runSmartDetection();
+    </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "whatismyip-website",
+  "version": "1.0.0",
+  "description": "A simple website to display visitor's IP address",
+  "scripts": {
+    "start": "npx http-server -o -p 8000",
+    "serve": "python3 server.py"
+  },
+  "keywords": ["ip", "address", "whatismyip"],
+  "author": "",
+  "license": "MIT"
+}
